@@ -1,7 +1,7 @@
 /* ==========================================================================
    Virginia de Castro – Coaching & Transformación
    Interactions: Sticky Navbar, Mobile Drawer, Service Pre-Selection,
-   Contact Form (FormSubmit AJAX + mailto fallback), Scroll Reveal.
+   Contact Form (Web3Forms AJAX + mailto fallback), Scroll Reveal.
    ========================================================================== */
 
 (function () {
@@ -154,23 +154,29 @@
           '\n' + message
         );
 
-      fetch('https://formsubmit.co/ajax/virginiadecastrosevilla@gmail.com', {
+      fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
-          _subject: subject,
+          access_key: 'd29996be-ec26-4d13-9e77-43d5065e9a43',
+          subject: subject,
+          from_name: 'Virginia de Castro · Web',
           name: (firstName + ' ' + lastName).trim() || email,
           email: email,
-          service: service,
-          message: message
+          service: service || (isEn ? 'General inquiry' : 'Consulta general'),
+          message: message || (isEn ? '(No additional message)' : '(Sin mensaje adicional)')
         })
       })
         .then(function (res) {
-          if (!res.ok) throw new Error('Request failed');
-          return res.json();
+          return res.json().then(function (payload) {
+            if (!res.ok || !payload || !payload.success) {
+              throw new Error((payload && payload.message) || 'Request failed');
+            }
+            return payload;
+          });
         })
         .then(function () {
           contactForm.reset();
